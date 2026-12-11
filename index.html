@@ -2,7 +2,7 @@
 <html lang="es-CL">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-51SpxkY79tY0O1u2tLCMWnbtiM79UaSygvgCjtv5V9A='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-KyAygxRdEAjJfMQM14zxjPTQGeco5aZqwHXmcKQCCvc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Calculadora de café: V60, AeroPress y prensa francesa</title>
@@ -550,10 +550,8 @@ function grindViz(g){
   const sc=[0,1,2,3].map(i=>'<i'+(i===m[1]?' class="on"':'')+'></i>').join('');
   return '<span class="grindviz"><svg viewBox="0 0 50 40" width="50" height="40" aria-hidden="true" focusable="false">'+dots+'</svg><span class="gv-t"><span class="gv-s" aria-hidden="true"><b>Fina</b><span class="gv-d">'+sc+'</span><b>Gruesa</b></span>Ej.: '+m[0].replace('como ','')+'</span></span>';
 }
-function molHTML(g){
-  const o=MOLG;
-  const opts='<option value=""'+(S.molino?'':' selected')+'>Elige tu molino</option>'+o.map(gr=>'<optgroup label="'+gr+'">'+Object.keys(MOL).filter(k=>MOL[k].g===gr).map(k=>'<option value="'+k+'"'+(S.molino===k?' selected':'')+'>'+MOL[k].n+'</option>').join('')+'</optgroup>').join('');
-  let r='<label class="mono ml" for="molino">Tu molino</label><select id="molino">'+opts+'</select>';
+function molRes(g){
+  let r='';
   const m=MOL[S.molino],i=IG.indexOf(g);
   if(m&&i>=0){
     const n=m.c[i],pos=m.u==='pos',w=m.w||1,v=m.generic?(n-w)+'–'+(n+w):n;
@@ -564,6 +562,10 @@ function molHTML(g){
     r+='<p class="sm muted">'+(pos?'Ajusta 1–2 posiciones: más grueso si amarga, más fino si sale ácida.':'Cero = fresas cerradas sin forzar. ¿Amarga? 1–2 clicks más grueso. ¿Ácida? 1–2 más fino.')+(m.generic?' Cada molino genérico varía: úsalo como punto de partida.':'')+'</p>';
   }
   return r;
+}
+function molHTML(g){
+  const opts='<option value=""'+(S.molino?'':' selected')+'>Elige tu molino</option>'+MOLG.map(gr=>'<optgroup label="'+gr+'">'+Object.keys(MOL).filter(k=>MOL[k].g===gr).map(k=>'<option value="'+k+'"'+(S.molino===k?' selected':'')+'>'+MOL[k].n+'</option>').join('')+'</optgroup>').join('');
+  return '<label class="mono ml" for="molino">Tu molino</label><select id="molino">'+opts+'</select><div id="molres">'+molRes(g)+'</div>';
 }
 function parts(p,title,sub){
   const n=p.steps.length;
@@ -1185,7 +1187,7 @@ function applyRatio(v){
   if(Math.round(v*10)===Math.round(cur.rec*10))delete S.rx[rkey()];else S.rx[rkey()]=v;
   ratioCard.setValor(v,true);refresh();
 }
-document.addEventListener('change',e=>{if(e.target.id==='recipe'){const rc=RECIPES.find(r=>r.id===e.target.value&&r.m===S.method);if(rc)S.recipeBy[S.method]=rc.id;transView(1,'#recipe')}else if(e.target.id==='molino'){S.molino=Object.prototype.hasOwnProperty.call(MOL,e.target.value)?e.target.value:'';render('#molino')}else if(e.target.id==='grind'){S.advGrindBy[S.method]=e.target.value==='auto'||IG.includes(e.target.value)?e.target.value:'auto';render('#grind')}});
+document.addEventListener('change',e=>{if(e.target.id==='recipe'){const rc=RECIPES.find(r=>r.id===e.target.value&&r.m===S.method);if(rc)S.recipeBy[S.method]=rc.id;transView(1,'#recipe')}else if(e.target.id==='molino'){S.molino=Object.prototype.hasOwnProperty.call(MOL,e.target.value)?e.target.value:'';save();const mr=$('#molres');if(mr)mr.innerHTML=molRes(cur&&cur.grind)}else if(e.target.id==='grind'){S.advGrindBy[S.method]=e.target.value==='auto'||IG.includes(e.target.value)?e.target.value:'auto';render('#grind')}});
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   const a=b.dataset.act,v=b.dataset.v;
