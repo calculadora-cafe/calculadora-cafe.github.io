@@ -2,7 +2,7 @@
 <html lang="es-CL">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-1rENmpjj6Hfz8k97cOu4DApzpQRU4D/uerUJKkGVgzM='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-/xXizKlTg3Of3WSWY+TzT7zTcl1vIDy3WCfHKkfCQWY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Calculadora de café: V60, AeroPress y prensa francesa</title>
@@ -1321,7 +1321,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   const a=b.dataset.act,v=b.dataset.v;
   if(a==='tab'){const O=['simple','inter','adv'],d=O.indexOf(v)-O.indexOf(S.tab);if(!d)return;const ex=Math.abs(d)>1?500:0;$('#tabs').style.setProperty('--tabs-dur',(250+ex)+'ms');S.tab=v;transView(d>0?1:-1,null,ex)}
-  else if(a==='metodo'){cortina('#e2f04a',()=>{S.method=MET.includes(v)?v:null;S.adv.step=0;S.adv.done=false;render(S.method?null:'#msel-t');window.scrollTo(0,0)})}
+  else if(a==='metodo'){deslizar(MET.includes(v)?1:-1,()=>{S.method=MET.includes(v)?v:null;S.adv.step=0;S.adv.done=false;render(S.method?null:'#msel-t');window.scrollTo(0,0)})}
   else if(a==='tema')cambiarTema(v==='toggle'?(oscuro()?'light':'dark'):v);
   else if(a==='probar'){
     const k=v.split(':');
@@ -1377,20 +1377,22 @@ function pillTabs(snap){
   pillListo=true;
 }
 window.addEventListener('resize',()=>pillTabs(true));
-function cortina(col,medio){
+function transWrap(salida,entrada,dO,dI,medio){
   if(temaAnimando)return;
-  if(mqReducido.matches||!document.documentElement.animate){medio();return}
+  const w=document.querySelector('.wrap');
+  if(mqReducido.matches||!w||!w.animate){medio();return}
   temaAnimando=true;
-  const D=750,E='cubic-bezier(.65,0,.35,1)',f=document.createElement('div');
-  f.setAttribute('aria-hidden','true');
-  f.style.cssText='position:fixed;inset:0;z-index:2147483647;pointer-events:none;transform-origin:left;transform:scaleX(0);will-change:transform;background:'+col;
-  document.body.appendChild(f);
-  let fin=false;const fuera=()=>{if(fin)return;fin=true;f.remove();temaAnimando=false};
-  const run=(fr,o)=>{f.style.transformOrigin=o;return f.animate(fr,{duration:D,easing:E,fill:'both'}).finished};
-  run([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],'left').then(()=>{medio();return new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))}).then(()=>{return run([{transform:'scaleX(1)'},{transform:'scaleX(0)'}],'right')}).then(fuera,()=>fuera());
+  const mias=()=>w.getAnimations().filter(x=>x.effect&&x.effect.target===w);
+  let fin=false;const fuera=()=>{if(fin)return;fin=true;mias().forEach(x=>x.cancel());temaAnimando=false};
+  w.animate(salida,{duration:dO,easing:'cubic-bezier(.65,0,.35,1)',fill:'forwards'}).finished
+   .then(()=>{medio();return new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))})
+   .then(()=>{const a=mias();const b=w.animate(entrada,{duration:dI,easing:'cubic-bezier(.22,1,.36,1)',fill:'forwards'});a.forEach(x=>x.cancel());return b.finished})
+   .then(fuera,fuera);
 }
+function deslizar(dir,medio){transWrap([{transform:'none',opacity:1},{transform:'translateX('+(-40*dir)+'px)',opacity:0}],[{transform:'translateX('+(40*dir)+'px)',opacity:0},{transform:'none',opacity:1}],300,520,medio)}
+function fundido(medio){transWrap([{opacity:1},{opacity:0}],[{opacity:0},{opacity:1}],280,420,medio)}
 function cambiarTema(dest){
-  cortina('#e2f04a',()=>{setTema(dest);const b=document.getElementById('tbtn'),ic=b&&b.querySelector(dest==='dark'?'.sun':'.moon');if(ic&&ic.animate)ic.animate([{transform:'rotate(-90deg) scale(.6)'},{transform:'rotate(0) scale(1)'}],{duration:300,easing:'cubic-bezier(.2,.8,.2,1)'})});
+  fundido(()=>{setTema(dest);const b=document.getElementById('tbtn'),ic=b&&b.querySelector(dest==='dark'?'.sun':'.moon');if(ic&&ic.animate)ic.animate([{transform:'rotate(-90deg) scale(.6)'},{transform:'rotate(0) scale(1)'}],{duration:300,easing:'cubic-bezier(.2,.8,.2,1)'})});
 }
 try{const t=localStorage.getItem(TKEY);if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
 load();
