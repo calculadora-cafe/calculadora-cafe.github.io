@@ -2,7 +2,7 @@
 <html lang="es-CL">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-1rENmpjj6Hfz8k97cOu4DApzpQRU4D/uerUJKkGVgzM='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-WT7oYCKbgqwvm8kepw6L9z0lh/id1agwqZtUjDC6aH4='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Calculadora de café: V60, AeroPress y prensa francesa</title>
@@ -1379,16 +1379,15 @@ function pillTabs(snap){
 window.addEventListener('resize',()=>pillTabs(true));
 function cortina(col,medio){
   if(temaAnimando)return;
-  if(mqReducido.matches||!document.documentElement.animate){medio();return}
+  const w=document.querySelector('.wrap');
+  if(mqReducido.matches||!w||!w.animate){medio();return}
   temaAnimando=true;
-  const D=750,E='cubic-bezier(.65,0,.35,1)',f=document.createElement('div');
-  f.setAttribute('aria-hidden','true');
-  f.style.cssText='position:fixed;inset:0;z-index:2147483646;pointer-events:none;transform-origin:left;transform:scaleX(0);will-change:transform;background:'+col;
-  document.body.appendChild(f);
-  const tira=document.createElement('div');tira.setAttribute('aria-hidden','true');tira.style.cssText='position:fixed;left:0;right:0;bottom:0;height:1px;z-index:2147483647;pointer-events:none;background:var(--bg)';document.body.appendChild(tira);
-  let fin=false;const fuera=()=>{if(fin)return;fin=true;f.remove();tira.remove();temaAnimando=false};
-  const run=(fr,o)=>{f.style.transformOrigin=o;return f.animate(fr,{duration:D,easing:E,fill:'both'}).finished};
-  run([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],'left').then(()=>{medio();return new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))}).then(()=>{return run([{transform:'scaleX(1)'},{transform:'scaleX(0)'}],'right')}).then(fuera,()=>fuera());
+  const E='cubic-bezier(.65,0,.35,1)';
+  let fin=false;const fuera=()=>{if(fin)return;fin=true;temaAnimando=false};
+  w.animate([{opacity:1},{opacity:0}],{duration:280,easing:E,fill:'forwards'}).finished
+   .then(()=>{medio();return new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))})
+   .then(()=>{const a=w.getAnimations().filter(x=>x.effect&&x.effect.target===w);const b=w.animate([{opacity:0},{opacity:1}],{duration:420,easing:'cubic-bezier(.22,1,.36,1)',fill:'forwards'});a.forEach(x=>x.cancel());return b.finished.then(()=>b.cancel())})
+   .then(fuera,()=>{w.getAnimations().forEach(x=>{if(x.effect&&x.effect.target===w)x.cancel()});fuera()});
 }
 function cambiarTema(dest){
   cortina('#e2f04a',()=>{setTema(dest);const b=document.getElementById('tbtn'),ic=b&&b.querySelector(dest==='dark'?'.sun':'.moon');if(ic&&ic.animate)ic.animate([{transform:'rotate(-90deg) scale(.6)'},{transform:'rotate(0) scale(1)'}],{duration:300,easing:'cubic-bezier(.2,.8,.2,1)'})});
