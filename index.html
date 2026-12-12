@@ -2,7 +2,7 @@
 <html lang="es-CL">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-KyAygxRdEAjJfMQM14zxjPTQGeco5aZqwHXmcKQCCvc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-xvOcA7NDViXkO1UMUZ8B4NVTLpoWQxDkVgvyRu+Uw8Y='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Calculadora de café: V60, AeroPress y prensa francesa</title>
@@ -215,7 +215,7 @@ details.ap a{color:var(--ink)}
 .mbar+.tabs{margin-top:6px}
 button.lnk{padding:0 6px;background:transparent;box-shadow:none;border-radius:8px;font-weight:400;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 .msel{margin-top:28px}
-.mopts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.mopts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
 button.mopt{display:flex;flex-direction:column;align-items:flex-start;gap:6px;height:auto;padding:20px;border-radius:28px;text-align:left;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);font-weight:400}
 button.mopt:hover{box-shadow:inset 0 0 0 2px var(--ink)}
 .mopt svg{width:96px;height:96px;margin-bottom:6px;fill:none;stroke:var(--ink);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
@@ -223,10 +223,15 @@ button.mopt:hover{box-shadow:inset 0 0 0 2px var(--ink)}
 .mopt svg .th{stroke:var(--line)}.mopt svg .nb{stroke-width:1.3}.mopt svg .dot{fill:var(--ink);stroke:none}.mopt svg .sc{stroke-width:7.5}.mopt svg .v6{stroke-width:5.4}
 .mopt .mn{font:400 24px/1.15 var(--sans)}
 .mopt .sm{margin:0}
-@media(max-width:480px){.mopts{grid-template-columns:minmax(0,1fr)}}
+.mopt .ph{width:96px;height:96px;margin-bottom:6px;border:1.5px dashed var(--line);border-radius:18px;display:grid;place-items:center}
+.ctl .opts{margin-top:0}
+.ctl input.tin{width:100%;min-height:48px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:0 14px}
+.clock.ret{font-size:clamp(30px,7vw,40px)}
+.trow+.say{margin-top:14px}
 @media(prefers-reduced-motion:reduce){.bar span{transition:none}.ndec{transition-duration:.12s}}
 @media(max-width:640px){
   .tarjetas,.cols{grid-template-columns:minmax(0,1fr)}
+  .mopts{grid-template-columns:repeat(2,minmax(0,1fr))}
   .colR{order:1}.gcard{order:2}
   .hgrid{grid-template-columns:minmax(0,1fr)}
   .side{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -430,6 +435,55 @@ const RECIPES=[
      steps:mk([{t:0,name:'Vierte todo el agua',g:agua,note:'Moja todo el café'},{t:240,name:'Rompe la costra',act:1,note:'Revuelve la capa de arriba'},{t:255,name:'Saca la espuma con dos cucharas',act:1},{t:540,name:'Pon el émbolo solo hasta la superficie y sirve despacio',act:1,note:'No presiones hasta el fondo'}]),
      tips:['Si esperas 5–8 min más tras romper la costra, la taza queda más limpia.'],src:SRC.phof}}}
 ];
+/* ---------- métodos nuevos: filtrados (HOT) y cold brew ---------- */
+const HOT={
+ origami:{ratio:16,temp:93,grind:'Media-fina',time:'2:30–3:00',fin:180,sch:[[45,.6],[75,1]],tip:'Cono de 20 pliegues: usa filtro cónico o wave. Precalienta la porcelana con agua caliente antes de empezar.',
+  opts:{l:'Filtro',v:[['conico','Cónico'],['wave','Wave']]}},
+ chemex:{ratio:16,temp:94,grind:'Media-gruesa',time:'4:00–5:00',fin:300,sch:[[45,.5],[105,1]],tip:'Pon el lado de tres capas del filtro hacia el pico, para que no se aplaste y el aire pueda salir. En tandas grandes el tiempo sube y es normal que pase de 5 minutos.'},
+ kalita:{ratio:16,temp:93,grind:'Media',time:'2:30–3:00',fin:180,pulse:1,sch:[[30,.4],[60,.6],[90,.8],[120,1]],tip:'Usa el filtro de su tamaño, 155 o 185: uno que no calza deja pasar agua por los bordes.',
+  opts:{l:'Tamaño',v:[['155','155 · 1 taza'],['185','185 · 2–4 tazas']]}},
+ melitta:{ratio:16,temp:92,grind:'Media-fina',time:'2:45–3:15',fin:195,sch:[[30,.5],[75,1]],tip:'Usa filtros #2 o #4 según tu cono. Un solo vertido largo también funciona si te acomoda más.'}
+};
+function hv(m){
+  const x=Object.assign({},HOT[m]),o=S.opt[m];
+  if(m==='origami'&&o==='wave'){x.grind='Media';x.sch=[[30,.4],[60,.7],[90,1]];x.pulse=1}
+  if(m==='kalita'&&o==='185'){x.time='3:30–4:00';x.fin=240}
+  return x;
+}
+function hotBuild(m,c,r){
+  const h=hv(m),agua=Math.round(c*r),b=bloomOf(c),l=[{t:0,name:'Bloom',g:b,note:'Espera '+h.sch[0][0]+' s'}];
+  let prev=b;
+  h.sch.forEach((q,i)=>{const w=q[1]>=1?agua:Math.min(agua,Math.max(prev+5,Math.round(agua*q[1]/5)*5));l.push({t:q[0],name:(h.pulse?'Pulso ':'Vertido ')+(i+1),g:w-prev,note:q[1]>=1?'Hasta el total del agua':''});prev=w});
+  return{agua,ratio:rt(r),temp:h.temp,grind:h.grind,steps:mk(l),fin:h.fin,tips:[h.tip,'Deja drenar del todo (unos '+h.time+') y sirve.']};
+}
+const hotRec=(id,m,name)=>({id,m,name,sub:'Bloom 2× y vertidos con tu ratio y tus gramos.',rec:()=>16,build:(c,r)=>hotBuild(m,c,r)});
+const CB={fridge:{n:'en el refri',min:16,max:24,ideal:16,l:'Refri · 16–24 h'},room:{n:'a temperatura ambiente',min:12,max:16,ideal:14,l:'Ambiente · 12–16 h'}};
+const CDIL=[['w11','Agua 1:1',1,1,'agua'],['w12','Agua 1:2',1,2,'agua'],['m12','Leche 1:2',1,2,'leche'],['ice','Solo hielo',1,.4,'hielo']];
+const DIAS=['hoy','mañana','pasado mañana'],hh=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+function cbWin(){
+  const m=/^(\d{1,2}):(\d{2})/.exec(S.cold.start||''),st=new Date();st.setHours(m?clamp(+m[1],0,23):17,m?clamp(+m[2],0,59):0,0,0);
+  const pl=CB[S.cold.rest],add=h=>new Date(st.getTime()+h*3600000),day=d=>{const a=new Date(st),b=new Date(d);a.setHours(0,0,0,0);b.setHours(0,0,0,0);return Math.min(2,Math.round((b-a)/864e5))};
+  const from=add(pl.min),to=add(pl.max),ideal=add(pl.ideal),df=day(from),dt=day(to);
+  return{from,to,ideal,dia:df===0&&dt===0?'':df===dt?DIAS[df]:DIAS[df]+' → '+DIAS[dt],diaIdeal:day(ideal)?' ('+DIAS[day(ideal)]+')':''};
+}
+function cbBuild(conc){return(c,r)=>{
+  const agua=Math.round(c*r),cc=Math.max(0,Math.round(agua-c*2)),dl=conc?(S.tab==='simple'?CDIL[0]:CDIL.find(x=>x[0]===S.cold.dil)||CDIL[0]):null,
+    add=conc?Math.round(cc*dl[3]/dl[2]):0,fv=cc+add,fr=Math.round((agua+add)/c*2)/2,pl=CB[S.cold.rest],w=cbWin(),ice=conc&&dl[4]==='hielo';
+  const serve=!conc?'Sirve con hielo. El hielo aporta entre 25 y 50 % de agua al derretirse.':ice?'Sirve sobre hielo: 1 parte de concentrado por 0,4 de hielo. El hielo aporta entre 25 y 50 % de agua al derretirse.':'Sirve 1 parte de concentrado por '+fmt(dl[3])+' '+(dl[3]===1?'parte':'partes')+' de '+dl[4]+'.';
+  const why=['Proporción '+rt(r)+(conc?': es un concentrado, pensado para diluir al servir.':': listo para tomar, sin diluir.'),
+    'El café molido retiene cerca de 2 g de agua por cada gramo de café ('+fmt(c*2)+' g con tus '+fmt1(c)+' g). Por eso de '+agua+' ml de agua salen unos '+cc+' ml.',
+    conc?'Con la dilución elegida quedan unos '+fv+' ml, con una fuerza final equivalente a 1:'+fmt(fr)+'.':'Sin dilución, la fuerza final equivale a 1:'+fmt(fr)+'.'];
+  return{agua,ratio:rt(r),temp:null,grind:'Gruesa',fin:null,cafeCold:1,
+    sub:conc?'Rinde ~'+cc+' ml de concentrado, para ~'+fv+' ml ya diluido.':'Rinde ~'+cc+' ml para tomar directo, sin diluir.',
+    steps:mk([{t:null,act:1,name:'Muele grueso',note:'Los '+fmt1(c)+' g de café.'},{t:null,name:'Mezcla con agua fría o a temperatura ambiente',g:agua,note:'Revuelve hasta mojar todo el café.'},
+      {t:null,act:1,name:'Tapa y deja reposar '+pl.n,note:'Entre '+pl.min+' y '+pl.max+' horas.'},{t:null,act:1,name:'Cuela dos veces',note:'Con filtro de papel o tela.'},
+      {t:null,act:1,name:conc?'Diluye y sirve':'Sirve',note:serve},{t:null,act:1,name:'Guarda',note:'En un frasco cerrado, en el refri.'}]),
+    extra:[['Rinde',cc+' ml',conc?'de concentrado':'de cold brew'],['Fuerza final','1:'+fmt(fr),'equivalente, ya servido'],['Dura',conc?'Hasta ~2 semanas':'5–7 días','en el refri']],
+    reposo:pl.min+'–'+pl.max+' h',win:w,why,
+    tips:['No pases de 24 horas: después aparecen sabores a madera y polvo.',S.cold.rest==='fridge'?'El refri da un sabor más limpio y es más seguro.':'El ambiente es más rápido y deja más cuerpo, pero refrigera apenas lo cueles.']};
+}}
+RECIPES.push(hotRec('orbase','origami','Receta base Origami'),hotRec('chbase','chemex','Receta base Chemex'),hotRec('kabase','kalita','Receta base Kalita Wave'),hotRec('mebase','melitta','Receta base Melitta'),
+ {id:'cbconc',m:'cold',name:'Cold brew concentrado',rec:()=>5,build:cbBuild(true)},{id:'cbready',m:'cold',name:'Cold brew listo para tomar',rec:()=>8,build:cbBuild(false)});
 const MOL={
  c2:{n:'C2 / C2S',g:'Timemore',c:[14,17,22,26]},
  c3:{n:'C3 / C3S / C3S Pro / C3S Max',g:'Timemore',c:[12,15,17,19]},
@@ -463,8 +517,8 @@ const GTXM={
 const GTXT={'Media-fina':'El agua baja lento y extrae más. Da más cuerpo y dulzor; si te pasas, sale amargo o seco. Por eso alargamos las pausas entre vertidos.','Media':'Flujo equilibrado. Es el punto de partida más seguro para filtrados.','Media-gruesa':'El agua baja más rápido y extrae menos. Taza más limpia y ligera; si te quedas corto, sale ácida o aguada. Por eso acortamos las pausas.','Gruesa':'El agua pasa muy rápido. Taza muy limpia y liviana; fácil que quede ácida o aguada. Usamos más vertidos y pausas cortas para darle contacto.'};
 function advPlan(c,ov){
   const M=S.method,o=S.adv.a.map((_,i)=>optOf(i)),d=o.reduce((s,x)=>s+x.a,0),has=(...k)=>o.some(x=>k.includes(x.k));
-  const temp=clamp(Math.round(93+d),85,99);
-  const base=M==='v60'?16:15,lim=M==='aero'?[12,18]:M==='prensa'?[13,17.5]:[14.5,17.5];
+  const T0=HOT[M]?HOT[M].temp:93,temp=clamp(Math.round(T0+d),85,99);
+  const base=pour(M)?16:15,lim=M==='aero'?[12,18]:M==='prensa'?[13,17.5]:[14.5,17.5];
   const rp=[];let r=base;
   if(has('claro','mclaro')){r-=.5;rp.push('tueste claro o medio-claro: −0,5')}
   if(has('oscuro','moscuro')){r+=1;rp.push('tueste oscuro o medio-oscuro: +1')}
@@ -473,11 +527,11 @@ function advPlan(c,ov){
   if(has('ana')){r-=.5;rp.push('proceso anaeróbico: −0,5')}
   const rrec=Math.round(clamp(r,lim[0],lim[1])*2)/2,cust=ov!==undefined&&Math.round(ov*10)!==Math.round(rrec*10),rf=cust?ov:rrec;
   const g60=d>=2?'Media-fina':d>=-1.5?'Media':'Media-gruesa';
-  const gRec=M==='aero'?IG[Math.max(0,IG.indexOf(g60)-1)]:M==='prensa'?(d>=2?'Media-gruesa':'Gruesa'):g60;
+  const gb=M==='v60'?'Media':HOT[M]?hv(M).grind:'Media',gRec=M==='aero'?IG[Math.max(0,IG.indexOf(g60)-1)]:M==='prensa'?(d>=2?'Media-gruesa':'Gruesa'):IG[clamp(IG.indexOf(gb)+IG.indexOf(g60)-1,0,3)];
   const gsel=S.advGrindBy[M],g=IG.includes(gsel)?gsel:gRec,k=IG.indexOf(g)-IG.indexOf(gRec);
-  const agua=Math.round(c*rf),grind=g,GT=M==='v60'?GTXT:GTXM[M];
+  const agua=Math.round(c*rf),grind=g,GT=pour(M)?GTXT:GTXM[M];
   let st,fin,inf=null,tp=null,cool=false,resumen='';const diffs=[];
-  if(M==='v60'){
+  if(pour(M)){
     const nRec=d>=2?4:d>=0?3:2,ivRec=d>=2?35:30,bd=d>=0?45:30;
     const n=clamp(nRec+(k>=2?1:k<=-1?-1:0),2,5),iv=clamp(ivRec-5*k,20,45),gs=split(c,agua,n);
     const ts=gs.map((_,i)=>i?bd+iv*(i-1):0);cool=has('ana','nat')&&has('claro','mclaro');
@@ -503,7 +557,7 @@ function advPlan(c,ov){
   }
   const why=[];
   o.forEach((x,i)=>{if(x.a)why.push((Q[i].pre?Q[i].pre+' '+x.l.toLowerCase():x.l)+' (escribiste «'+esc(S.adv.a[i])+'»)'+': '+sg(x.a)+' °C, '+x.w+'.')});
-  why.push('Suma de ajustes: '+(d?sg(d):'0')+' °C sobre la base de 93 °C, redondeado a '+temp+' °C.');
+  why.push('Suma de ajustes: '+(d?sg(d):'0')+' °C sobre la base de '+T0+' °C, redondeado a '+temp+' °C.');
   why.push(cust?'Proporción '+rt(rf)+' elegida por ti (la recomendada era '+rt(rrec)+').':'Proporción '+rt(rrec)+(rp.length?' (base 1:'+base+'; '+rp.join('; ')+').':' (la base, sin ajustes).'));
   why.push(resumen);
   let gtxt=GT[g],gx='';
@@ -514,18 +568,23 @@ function advPlan(c,ov){
 }
 
 /* ---------- estado ---------- */
-const MET=['v60','aero','prensa'],MN={v60:'V60',aero:'AeroPress',prensa:'Prensa francesa'},RMIN=8,rmin=()=>S.method==='aero'?8:10;
-const S={cafe:15,tab:'simple',method:null,recipeBy:{v60:'pers',aero:'aebase',prensa:'pbase'},rx:{},advGrindBy:{v60:'auto',aero:'auto',prensa:'auto'},molino:'',adv:{a:['','','','','',''],step:0,done:false}};
-function save(){try{localStorage.setItem(KEY,JSON.stringify({cafe:S.cafe,tab:S.tab,method:S.method,recipeBy:S.recipeBy,rx:S.rx,a:S.adv.a,done:S.adv.done,agb:S.advGrindBy,mol:S.molino}))}catch(e){}}
+const MET=['v60','aero','prensa','origami','chemex','kalita','melitta','cold'],MN={v60:'V60',aero:'AeroPress',prensa:'Prensa francesa',origami:'Origami',chemex:'Chemex',kalita:'Kalita Wave',melitta:'Melitta',cold:'Cold brew'},RMIN=3,rmin=()=>S.method==='cold'?3:S.method==='aero'?8:10;
+const pour=m=>m==='v60'||!!HOT[m],cg=()=>S.method==='cold'?S.cafeC:S.cafe;
+const nowHM=()=>{const n=new Date(Math.round(Date.now()/300000)*300000);return String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')};
+const S={cafe:15,cafeC:60,tab:'simple',method:null,recipeBy:{v60:'pers',aero:'aebase',prensa:'pbase',origami:'orbase',chemex:'chbase',kalita:'kabase',melitta:'mebase',cold:'cbconc'},opt:{origami:'conico',kalita:'155'},cold:{rest:'fridge',dil:'w11',start:nowHM()},rx:{},advGrindBy:{v60:'auto',aero:'auto',prensa:'auto',origami:'auto',chemex:'auto',kalita:'auto',melitta:'auto',cold:'auto'},molino:'',adv:{a:['','','','','',''],step:0,done:false}};
+function save(){try{localStorage.setItem(KEY,JSON.stringify({cafe:S.cafe,cc:S.cafeC,opt:S.opt,cold:{rest:S.cold.rest,dil:S.cold.dil},tab:S.tab,method:S.method,recipeBy:S.recipeBy,rx:S.rx,a:S.adv.a,done:S.adv.done,agb:S.advGrindBy,mol:S.molino}))}catch(e){}}
 function load(){try{
   const j=JSON.parse(localStorage.getItem(KEY));if(!j||typeof j!=='object')return;
   if(typeof j.cafe==='number'&&isFinite(j.cafe))S.cafe=clamp(d1(j.cafe),5,40);
+  if(typeof j.cc==='number'&&isFinite(j.cc))S.cafeC=clamp(d1(j.cc),5,90);
+  if(j.opt&&typeof j.opt==='object'){if(['conico','wave'].includes(j.opt.origami))S.opt.origami=j.opt.origami;if(['155','185'].includes(j.opt.kalita))S.opt.kalita=j.opt.kalita}
+  if(j.cold&&typeof j.cold==='object'){if(CB[j.cold.rest])S.cold.rest=j.cold.rest;if(CDIL.some(x=>x[0]===j.cold.dil))S.cold.dil=j.cold.dil}
   if(['simple','inter','adv'].includes(j.tab))S.tab=j.tab;
   if(MET.includes(j.method))S.method=j.method;
   const rcp=j.recipe==='tuya'?'pers':j.recipe;
   if(RECIPES.some(r=>r.id===rcp&&r.m==='v60'))S.recipeBy.v60=rcp;
   if(j.recipeBy&&typeof j.recipeBy==='object')MET.forEach(m=>{const v=j.recipeBy[m];if(RECIPES.some(r=>r.id===v&&r.m===m))S.recipeBy[m]=v});
-  if(j.rx&&typeof j.rx==='object')Object.keys(j.rx).forEach(k0=>{const v=j.rx[k0],k=k0==='inter:tuya'?'inter:pers':k0==='adv'?'adv:v60':k0;if(/^(inter:(pers|kas|med|pen|hof|aebase|aehof|aesta|aepop|pbase|phof)|adv:(v60|aero|prensa))$/.test(k)&&typeof v==='number'&&isFinite(v))S.rx[k]=clamp(d1(v),RMIN,20)});
+  if(j.rx&&typeof j.rx==='object')Object.keys(j.rx).forEach(k0=>{const v=j.rx[k0],k=k0==='inter:tuya'?'inter:pers':k0==='adv'?'adv:v60':k0;if(new RegExp('^(inter:('+RECIPES.map(r=>r.id).join('|')+')|adv:('+MET.join('|')+'))$').test(k)&&typeof v==='number'&&isFinite(v))S.rx[k]=clamp(d1(v),RMIN,20)});
   if(Array.isArray(j.a)&&j.a.length===6)S.adv.a=j.a.map(v=>typeof v==='string'?v.slice(0,80):'');
   S.adv.done=j.done===true;
   if(j.ag==='auto'||IG.includes(j.ag))S.advGrindBy.v60=j.ag;
@@ -538,10 +597,10 @@ let cur=null,heroNum=null,cafeCard=null,ratioCard=null;
 function cell(k,v,ex,sub){return '<div class="cell"><p class="mono">'+k+'</p><div class="val"><span>'+v+'</span>'+(ex||'')+'</div>'+(sub?'<p class="sm muted">'+sub+'</p>':'')+'</div>'}
 function pours(p){
   const T=p.steps[0].t!==null,hay=p.steps.some(s=>!s.act);
-  return '<ul class="pours">'+p.steps.map(s=>'<li class="pour"><div class="pl">'+(T?'<span class="mono">'+mmss(s.t)+'</span>':'')+'<span class="nm">'+s.name+'</span><span class="pill">Ahora</span>'+(s.note?'<small>'+s.note+'</small>':'')+'</div>'+(s.act?'':'<div class="pr"><span class="pg">'+s.g+' g</span><span class="sm muted">llegar a '+s.acc+' g'+(s.temp!==null?' · '+s.temp+' °C':'')+'</span></div>')+'</li>').join('')+'</ul>'+(hay?'<p class="sm muted">Llegar a: lo que marca la balanza, sin tarar entre '+(S.method==='v60'?'vertidos':'pasos')+'.</p>':'');
+  return '<ul class="pours">'+p.steps.map(s=>'<li class="pour"><div class="pl">'+(T?'<span class="mono">'+mmss(s.t)+'</span>':'')+'<span class="nm">'+s.name+'</span><span class="pill">Ahora</span>'+(s.note?'<small>'+s.note+'</small>':'')+'</div>'+(s.act?'':'<div class="pr"><span class="pg">'+s.g+' g</span><span class="sm muted">llegar a '+s.acc+' g'+(s.temp!==null?' · '+s.temp+' °C':'')+'</span></div>')+'</li>').join('')+'</ul>'+(hay?'<p class="sm muted">Llegar a: lo que marca la balanza, sin tarar entre '+(pour(S.method)?'vertidos':'pasos')+'.</p>':'');
 }
 const curRid=()=>S.recipeBy[S.method];
-const rkey=()=>S.tab==='inter'?'inter:'+curRid():'adv:'+S.method;
+const rkey=()=>S.tab==='inter'||S.method==='cold'?'inter:'+curRid():'adv:'+S.method;
 const GRIND={'Media-fina':['como azúcar granulada',0],'Media':['como sal de mesa',1],'Media-gruesa':['como azúcar rubia gruesa',2],'Gruesa':['como sal de mar gruesa',3]};
 function grindViz(g){
   const m=GRIND[g];if(!m)return '';
@@ -567,21 +626,26 @@ function molHTML(g){
   const opts='<option value=""'+(S.molino?'':' selected')+'>Elige tu molino</option>'+MOLG.map(gr=>'<optgroup label="'+gr+'">'+Object.keys(MOL).filter(k=>MOL[k].g===gr).map(k=>'<option value="'+k+'"'+(S.molino===k?' selected':'')+'>'+MOL[k].n+'</option>').join('')+'</optgroup>').join('');
   return '<label class="mono ml" for="molino">Tu molino</label><select id="molino">'+opts+'</select><div id="molres">'+molRes(g)+'</div>';
 }
+function retiroHTML(w){
+  return '<div class="timer"><div class="thead"><p class="mono">Retiro</p><p class="tpill">Ventana para colar</p></div><div class="trow"><p class="clock ret">'+hh(w.from)+'–'+hh(w.to)+'</p>'+(w.dia?'<p class="clock pc">'+w.dia+'</p>':'')+'</div><div class="say"><p class="now">Hora ideal: '+hh(w.ideal)+w.diaIdeal+'</p><p class="sm muted">Cuélalo dentro de esta ventana y guárdalo en el refri.</p></div></div>';
+}
 function parts(p,title,sub){
   const n=p.steps.length;
   const cells=[cell('Café',fmt1(p.cafe)+' g'),cell('Agua',p.agua+' g',null,p.aguaSub||p.agua+' ml')];
   if(p.temp)cells.push(cell('Temperatura',p.temp+' °C','<span class="gauge" aria-hidden="true"><i style="top:'+((1-(clamp(p.temp,85,99)-85)/14)*100).toFixed(1)+'%"></i></span>'));
   cells.push(cell('Ratio',p.ratio));
+  if(p.extra)p.extra.forEach(e=>cells.push(cell(e[0],e[1],null,e[2])));
   if(p.grind){const mc=cell('Molienda',p.grind,null,grindViz(p.grind));cells.push(mc.replace('<div class="cell">','<div class="cell mol">').replace(/<\/div>$/,molHTML(p.grind)+'</div>'))}
-  if(S.method==='v60')cells.push(cell('Vertidos',String(n),null,p.hasBloom?'bloom + '+(n-1):''));
+  if(pour(S.method))cells.push(cell('Vertidos',String(n),null,p.hasBloom?'bloom + '+(n-1):''));
   else if(p.inf!=null)cells.push(cell('Infusión',mmss(p.inf)));
   const side=[];
   if(p.temp)side.push('<div><p class="mono">Temperatura</p><p class="big m">'+p.temp+'<span class="u"> °C</span></p>'+(p.tempNote?'<p class="sm">'+p.tempNote+'</p>':'')+'</div>');
   if(p.fin!=null)side.push('<div><p class="mono">Tiempo total</p><p class="big m">'+mmss(p.fin)+'</p></div>');
+  if(p.reposo)side.push('<div><p class="mono">Café</p><p class="big m">'+fmt1(p.cafe)+'<span class="u"> g</span></p></div>','<div><p class="mono">Reposo</p><p class="big m">'+p.reposo+'</p></div>');
   if(!side.length)side.push('<div><p class="mono">Café</p><p class="big m">'+fmt1(p.cafe)+'<span class="u"> g</span></p></div>','<div><p class="mono">Ratio</p><p class="big m">'+p.ratio+'</p></div>');
-  const timer=p.fin!=null?'<div class="timer" id="timer"><div class="thead"><p class="mono">Temporizador</p><p class="tpill" id="tpill"></p></div><div class="trow"><p class="clock" id="clock">0:00</p><p class="clock pc" id="tpct">0%</p></div><div class="bar" id="tbarw" role="progressbar" aria-label="Avance de la receta" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="tbar"></span></div><div class="say"><p class="now" id="now"></p><p class="sm muted" id="nxt"></p></div><div class="btns"><button type="button" class="pri" id="tgo" data-act="tgo">Iniciar</button><button type="button" data-act="trs">Reiniciar</button></div></div>':'';
+  const timer=p.win?retiroHTML(p.win):p.fin!=null?'<div class="timer" id="timer"><div class="thead"><p class="mono">Temporizador</p><p class="tpill" id="tpill"></p></div><div class="trow"><p class="clock" id="clock">0:00</p><p class="clock pc" id="tpct">0%</p></div><div class="bar" id="tbarw" role="progressbar" aria-label="Avance de la receta" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="tbar"></span></div><div class="say"><p class="now" id="now"></p><p class="sm muted" id="nxt"></p></div><div class="btns"><button type="button" class="pri" id="tgo" data-act="tgo">Iniciar</button><button type="button" data-act="trs">Reiniciar</button></div></div>':'';
   return{hero:{title,sub,agua:p.agua,side:side.join('')},data:cells.join(''),
-    detail:timer+(p.gtxt?'<div class="gbox"><p class="mono lbl">Tu molienda</p><p class="sm">'+p.gtxt+'</p></div>':'')+'<p class="mono lbl">'+(S.method==='v60'?'Vertidos':'Pasos')+'</p>'+pours(p)+(p.recos?'<p class="mono lbl">Recomendaciones</p><ul class="tips recos">'+p.recos.map(t=>'<li>'+t+'</li>').join('')+'</ul>':'')+(p.tips.length?'<ul class="tips">'+p.tips.map(t=>'<li>'+t+'</li>').join('')+'</ul>':'')+
+    detail:timer+(p.gtxt?'<div class="gbox"><p class="mono lbl">Tu molienda</p><p class="sm">'+p.gtxt+'</p></div>':'')+'<p class="mono lbl">'+(pour(S.method)?'Vertidos':'Pasos')+'</p>'+pours(p)+(p.recos?'<p class="mono lbl">Recomendaciones</p><ul class="tips recos">'+p.recos.map(t=>'<li>'+t+'</li>').join('')+'</ul>':'')+(p.tips.length?'<ul class="tips">'+p.tips.map(t=>'<li>'+t+'</li>').join('')+'</ul>':'')+
       (p.src?'<p class="sm muted" style="margin-top:12px">Fuente: <a href="'+p.src[1]+'">'+p.src[0]+'</a>.</p>':''),
     taza:tazaHTML(p),
     why:p.why?'<div class="why"><h2>Por qué estos números</h2><ul>'+p.why.map(w=>'<li>'+w+'</li>').join('')+'</ul></div>':''};
@@ -590,7 +654,7 @@ function parts(p,title,sub){
 // Contexto con los parámetros que usa el modelo. Sin origen (Principiante/Intermedio) esos campos quedan vacíos.
 function ctxOf(p){
   const x={m:S.method,rid:S.tab==='inter'?curRid():S.tab,r:p.r,temp:p.temp,grind:p.grind||'',gap:0,pais:'',vari:'',h:0,proc:'',tue:'',esp:''};
-  if(S.method==='v60'&&p.steps[0].t!==null&&p.steps.length>1){x.gap=Infinity;for(let i=1;i<p.steps.length;i++)x.gap=Math.min(x.gap,p.steps[i].t-p.steps[i-1].t)}
+  if(pour(S.method)&&p.steps[0].t!==null&&p.steps.length>1){x.gap=Infinity;for(let i=1;i<p.steps.length;i++)x.gap=Math.min(x.gap,p.steps[i].t-p.steps[i-1].t)}
   if(S.tab==='adv'){
     const o=[0,1,2,3,4,5].map(optOf);
     x.pais=o[0].l;x.vari=o[1].l;x.h=o[2].h||0;
@@ -680,14 +744,14 @@ function notas(p,P){
   return l;
 }
 function moverHTML(p,P){
-  const x=p.ctx,L=[],v6=x.m==='v60';
+  const x=p.ctx,L=[],v6=pour(x.m),v60=x.m==='v60';
   L.push({sc:100-P.dul,t:'Más dulzor',x:v6?'Baja la temperatura 1–2 °C o alarga las pausas entre vertidos a 40 s.':'Baja la temperatura 1–2 °C o acorta la infusión unos 15 s.'});
-  if(v6)L.push({sc:100-P.aci,t:'Más acidez y brillo',x:x.rid==='kas'?'Con el 4:6, haz el primer vertido más grande que el segundo.':'Prueba el 4:6 de Kasuya: con el primer vertido más grande que el segundo gana acidez.',act:x.rid==='kas'?null:['receta:kas','Probar']});
+  if(v6)L.push({sc:100-P.aci,t:'Más acidez y brillo',x:!v60?'Muele un poco más grueso o alarga las pausas entre vertidos.':x.rid==='kas'?'Con el 4:6, haz el primer vertido más grande que el segundo.':'Prueba el 4:6 de Kasuya: con el primer vertido más grande que el segundo gana acidez.',act:x.rid==='kas'||!v60?null:['receta:kas','Probar']});
   else L.push({sc:100-P.aci,t:'Más acidez y brillo',x:'Muele un poco más grueso o acorta la infusión.'});
   if(v6)L.push({sc:100-P.cue,t:'Más cuerpo',x:'Sube a 1:15 o muele un punto más fino.',act:p.r>15.05?['ratio:15','Probar']:null});
   else L.push({sc:100-P.cue,t:'Más cuerpo',x:'Baja el ratio 1 punto (más café) o alarga la infusión.',act:p.r-1>=rmin()?['ratio:-1','Probar']:null});
   L.push({sc:P.ama>=35?P.ama*1.5:10,t:'Menos amargor',x:'Baja la temperatura 2–3 °C o muele más grueso.'});
-  if(v6){if(x.rid!=='pen')L.push({sc:x.tue==='oscuro'||x.tue==='moscuro'?15:45,t:'Más claridad floral',x:'Enfría el último vertido a unos 80 °C, como en la receta de Peng 2025.',act:['receta:pen','Probar']})}
+  if(v6){if(x.rid!=='pen')L.push({sc:x.tue==='oscuro'||x.tue==='moscuro'?15:45,t:'Más claridad floral',x:'Enfría el último vertido a unos 80 °C, como en la receta de Peng 2025.',act:v60?['receta:pen','Probar']:null})}
   else L.push({sc:x.tue==='oscuro'||x.tue==='moscuro'?15:45,t:'Más claridad',x:x.m==='aero'?'Usa dos filtros de papel y muele un poco más grueso.':'Sirve despacio y deja el último poco en la jarra.'});
   L.push({sc:100-P.int,t:'Más intensidad sin amargor',x:'Baja el ratio, no la molienda.',act:p.r-1>=rmin()?['ratio:-1','Probar']:null});
   L.sort((a,b)=>b.sc-a.sc);
@@ -714,6 +778,7 @@ function recetasHTML(p){
     return '<div class="mcard"><p class="mono">Para explorar</p><h3>'+r.name+'</h3><p class="sm muted">'+APORTA[id]+'</p><button type="button" data-act="probar" data-v="receta:'+id+'">Usar esta receta</button></div>'}).join('');
 }
 function tazaHTML(p){
+  if(p.win)return '';
   const P=p.perfil,simple=p.ctx.rid==='simple';
   const filas=[['Intensidad',P.int],['Acidez',P.aci],['Dulzor',P.dul],...(simple?[]:[['Cuerpo',P.cue],['Amargor',P.ama]])];
   let h='<h2>Qué esperar en la taza</h2><p class="sm muted">Estimación según tus parámetros: sirve para comparar ajustes, no para medir la taza.</p>'+
@@ -722,7 +787,7 @@ function tazaHTML(p){
   if(nt.length)h+='<div class="tcard"><p class="mono">Notas probables</p><div class="chips">'+nt.map(n=>'<span class="chip">'+n+'</span>').join('')+'</div><p class="sm muted" style="margin-top:12px">Notas orientativas: dependen del café, su frescura y tu agua.</p></div>';
   if(!simple){
     h+='<p class="mono lbl">Cómo mover el sabor</p><div class="mgrid">'+moverHTML(p,P)+'</div>';
-    h+='<p class="mono lbl">Recetas para explorar</p><div class="mgrid">'+recetasHTML(p)+'</div>';
+    const rs=recetasHTML(p);if(rs)h+='<p class="mono lbl">Recetas para explorar</p><div class="mgrid">'+rs+'</div>';
   }
   return h;
 }
@@ -741,8 +806,34 @@ const APR_CAMP={
  aero:['Los campeones','George Stanica (Rumania, 2024) usó la AeroPress invertida y diluyó al final (<a href="https://worldaeropresschampionship.com/pages/1st-george-stanica-romania-2024">receta</a>). Némo Pop (Australia, 2025) mezcló una extracción corta a 84 °C con bypass a 50 °C (<a href="https://worldaeropresschampionship.com/pages/1st-nemo-pop-australia-2025">receta</a>). La World AeroPress Championship tiene participantes de más de 60 países. En Intermedio puedes probar sus recetas.'],
  prensa:['Sedimento','La prensa usa filtro de metal: pasa aceites y partículas finas. Por eso tiene más cuerpo. Sirve despacio y deja el último poco en la jarra.']
 };
+const APR_NEW={
+ origami:[['Por qué el Origami','Sus 20 pliegues dan buen flujo y te dejan elegir entre filtro cónico (más brillante) o wave (más parejo). Es muy versátil para experimentar.'],
+  ['¿Qué controla el flujo?','Su agujero grande hace que la molienda controle el flujo. Ajusta el grosor antes que el vertido.'],
+  ['¿Cónico o wave?','El filtro wave da una taza más pareja y el cónico una más brillante.'],
+  ['¿Hay que precalentarlo?','Sí. La porcelana es delgada, así que precaliéntala bien con agua caliente para no perder temperatura.']],
+ chemex:[['Por qué la Chemex','Su filtro grueso retiene aceites y sedimento, así que la taza queda muy limpia y ligera. Sirve para varias tazas y para compartir.'],
+  ['¿Por qué molienda más gruesa?','El filtro es más denso y frena el agua, por eso la molienda va más gruesa que en otros conos.'],
+  ['¿Cómo pongo el filtro?','Pon el lado de tres capas hacia el pico para que no se aplaste y el aire pueda salir.'],
+  ['¿Y si preparo una tanda grande?','En tandas grandes el tiempo sube. Es normal que pase de 5 minutos.']],
+ kalita:[['Por qué la Kalita Wave','El fondo plano y sus tres agujeros extraen parejo y perdonan errores de vertido. Es el más fácil de repetir día a día.'],
+  ['¿Por qué perdona errores?','El fondo plano extrae parejo, así que un vertido torpe afecta menos que en un cono.'],
+  ['¿Cómo vierto?','Vierte en pulsos cortos cada 30 s, sin apurarte, y deja que el nivel baje un poco entre cada uno.'],
+  ['¿Qué filtro uso?','Usa el filtro de su tamaño, 155 o 185. Uno que no calza deja pasar agua por los bordes.']],
+ melitta:[['Por qué la Melitta','El cono clásico de agujeros chicos frena el flujo y hace la preparación fácil y constante. Perfecto para partir sin complicarse.'],
+  ['¿Por qué no muelo muy fino?','Sus agujeros chicos frenan el flujo, así que una molienda muy fina lo atasca y sobreextrae.'],
+  ['¿Qué filtro compro?','Usa filtros #2 o #4 según tu cono.'],
+  ['¿Tengo que verter por pasos?','No. Un solo vertido largo también funciona si te acomoda más.']]
+};
+const APR_COLD=[
+ ['¿Por qué molienda gruesa?','Con una molienda fina, el café se sobreextrae en 12–24 horas y queda amargo. La gruesa extrae parejo y se cuela fácil.'],
+ ['¿Refri o ambiente?','El refri da un sabor más limpio y es más seguro. El ambiente es más rápido y deja más cuerpo, pero refrigera apenas lo cueles.'],
+ ['¿Por qué rinde menos de lo que pusiste?','El café molido retiene cerca de 2 g de agua por cada gramo de café. Esa agua se queda en la borra.'],
+ ['Fuerza final equivalente','Un concentrado 1:5 diluido 1:1 con agua queda como un café 1:8. Si lo diluyes más, queda más suave.'],
+ ['Hielo','El hielo aporta entre 25 y 50 % de agua al derretirse, así que con hielo conviene diluir menos.'],
+ ['No pases de 24 horas','Después de ese tiempo aparecen sabores a madera y polvo que tapan lo rico del café.']
+];
 function aprendeHTML(){
-  const L=[...(S.method==='v60'?APRENDE_V60_BLOOM:[]),...APRENDE,APR_CAMP[S.method]];
+  const L=S.method==='cold'?APR_COLD:[...(pour(S.method)?APRENDE_V60_BLOOM:[]),...APRENDE,...(APR_CAMP[S.method]?[APR_CAMP[S.method]]:APR_NEW[S.method])];
   return '<p class="mono lbl">Aprende</p>'+L.map((a,i)=>'<details class="ap"'+(i===0?' open':'')+'><summary>'+a[0]+'</summary><p>'+a[1]+'</p></details>').join('');
 }
 
@@ -772,21 +863,24 @@ const BASIC={
   '<strong>Ajusta.</strong> Aguado: más café o más tiempo. Amargo: muele más grueso o acorta.']}
 };
 function plan(){
-  const c=S.cafe,M=S.method;let p,title,sub='';
+  const c=cg(),M=S.method;let p,title,sub='';
   if(!M)return null;
-  if(S.tab==='simple'&&M!=='v60'){
+  if(M==='cold'){
+    const rc=RECIPES.find(x=>x.id===curRid()),rec=rc.rec(),ov=S.tab==='simple'?undefined:S.rx[rkey()],cust=ov!==undefined&&Math.round(ov*10)!==Math.round(rec*10),r=cust?ov:rec;
+    p=rc.build(c,r);p.rec=rec;p.r=r;p.custom=cust;p.tune=S.tab!=='simple';title=rc.name;sub=p.sub;
+  }else if(S.tab==='simple'&&!pour(M)){
     const B=BASIC[M],agua=Math.round(c*15);
     p={agua,ratio:'1:15',r:15,temp:null,grind:B.grind,steps:B.st(agua),fin:B.fin,inf:B.inf,tips:[],recos:B.recos};title='Receta para principiantes';sub='Proporción fija 1:15.';
   }else if(S.tab==='simple'){
-    const agua=Math.round(c*16),n=mainN(agua,c),st=steps(split(c,agua,n),null,names(n),['Espera y deja gotear']);
-    p={agua,ratio:'1:16',r:16,temp:null,grind:'Media',steps:st,fin:null,tips:['Sin tiempos: espera a que baje el agua antes de cada vertido.'],recos:[
+    const hx=M==='v60'?null:hv(M),rr=hx?hx.ratio:16,TT=hx?hx.temp:93,agua=Math.round(c*rr),n=mainN(agua,c),st=steps(split(c,agua,n),null,names(n),['Espera y deja gotear']);
+    p={agua,ratio:'1:'+rr,r:rr,temp:null,grind:hx?hx.grind:'Media',steps:st,fin:null,tips:['Sin tiempos: espera a que baje el agua antes de cada vertido.',...(hx?[hx.tip]:[])],recos:[
       '<strong>Humedece el filtro.</strong> Pasa agua caliente por el filtro antes de poner el café: quita el sabor a papel y entibia el dripper. Bota esa agua antes de empezar.',
       '<strong>Bloom (primer vertido).</strong> El café recién tostado tiene CO₂; al mojarlo con poca agua (el doble del peso del café) burbujea e infla. Esperar unos 30–45 s deja salir ese gas para que después el agua extraiga parejo. Sin bloom, el gas repele el agua y la taza sale más plana o ácida.',
       '<strong>Muele justo antes de preparar.</strong> El café molido pierde aroma rápido.',
       '<strong>Vierte en círculos lentos.</strong> Parte desde el centro hacia afuera, sin pegarle directo al papel.',
-      '<strong>Agua recién hervida.</strong> Si no tienes termómetro, déjala reposar unos 30 s: queda cerca de 93 °C.',
+      '<strong>Agua recién hervida.</strong> Si no tienes termómetro, déjala reposar unos 30 s: queda cerca de '+TT+' °C.',
       '<strong>Pesa todo.</strong> Usa balanza en gramos; 1 g de agua = 1 ml.',
-      '<strong>Ajusta de a una cosa.</strong> Si sale ácido o aguado, muele más fino; si sale amargo, más grueso. Cambia una variable a la vez.']};title='Receta para principiantes';sub='Proporción fija 1:16.';
+      '<strong>Ajusta de a una cosa.</strong> Si sale ácido o aguado, muele más fino; si sale amargo, más grueso. Cambia una variable a la vez.']};title='Receta para principiantes';sub='Proporción fija 1:'+rr+'.';
   }else if(S.tab==='inter'){
     const rc=RECIPES.find(x=>x.id===curRid()),rec=rc.rec(),ov=S.rx[rkey()],cust=ov!==undefined&&Math.round(ov*10)!==Math.round(rec*10),r=cust?ov:rec;
     p=rc.build(c,r);p.rec=rec;p.r=r;p.custom=cust;p.tune=true;title=rc.name;
@@ -797,11 +891,22 @@ function plan(){
   if(M==='aero'&&p.agua>250)p.tips=[...p.tips,'Tu AeroPress aguanta unos 250 ml: baja el café o prepara en dos tandas.'];
   p.cafe=c;p.hasBloom=p.steps[0].name==='Bloom';p.ctx=ctxOf(p);p.perfil=calcPerfil(p.ctx);p.q=parts(p,title,sub);return p;
 }
+function chips(id,lab,k,list,cur){
+  return '<div role="group" aria-labelledby="'+id+'"><span class="lab" id="'+id+'">'+lab+'</span><div class="opts">'+list.map(o=>'<button type="button" class="opt" data-act="sel" data-v="'+k+'='+o[0]+'" aria-pressed="'+(o[0]===cur?'true':'false')+'">'+o[1]+'</button>').join('')+'</div></div>';
+}
 function controls(){
-  if(S.tab==='inter')return '<div class="paper ctl"><label for="recipe">Receta</label><select id="recipe">'+RECIPES.filter(r=>r.m===S.method).map(r=>'<option value="'+r.id+'"'+(r.id===curRid()?' selected':'')+'>'+r.name+'</option>').join('')+'</select></div>';
-  if(S.tab==='adv'&&S.adv.done){const gr=advPlan(S.cafe,S.rx[rkey()]).gRec,gsel=S.advGrindBy[S.method];
-    return '<div class="paper ctl"><label for="grind">Molienda</label><select id="grind"><option value="auto"'+(gsel==='auto'?' selected':'')+'>Recomendada ('+gr+')</option>'+IG.map(g=>'<option value="'+g+'"'+(gsel===g?' selected':'')+'>'+g+' · '+GRIND[g][0].replace('como ','')+'</option>').join('')+'</select></div>'}
-  return '';
+  const M=S.method,L=[];
+  if(HOT[M]&&HOT[M].opts)L.push(chips('l-opt',HOT[M].opts.l,M,HOT[M].opts.v,S.opt[M]));
+  if(M==='cold'){
+    const conc=curRid()==='cbconc';
+    L.push(chips('l-cmode','Modalidad','cmode',[['conc','Concentrado · 1:5, se diluye'],['ready','Listo para tomar · 1:8']],conc?'conc':'ready'));
+    if(conc&&S.tab!=='simple')L.push(chips('l-cdil','Dilución','cdil',CDIL.map(x=>[x[0],x[1]]),S.cold.dil));
+    L.push(chips('l-crest','Reposo','crest',Object.keys(CB).map(k=>[k,CB[k].l]),S.cold.rest));
+    L.push('<div><label for="cbt">Hora de inicio</label><input type="time" id="cbt" class="tin" value="'+S.cold.start+'"></div>');
+  }else if(S.tab==='inter')L.push('<div><label for="recipe">Receta</label><select id="recipe">'+RECIPES.filter(r=>r.m===S.method).map(r=>'<option value="'+r.id+'"'+(r.id===curRid()?' selected':'')+'>'+r.name+'</option>').join('')+'</select></div>');
+  else if(S.tab==='adv'&&S.adv.done){const gr=advPlan(cg(),S.rx[rkey()]).gRec,gsel=S.advGrindBy[S.method];
+    L.push('<div><label for="grind">Molienda</label><select id="grind"><option value="auto"'+(gsel==='auto'?' selected':'')+'>Recomendada ('+gr+')</option>'+IG.map(g=>'<option value="'+g+'"'+(gsel===g?' selected':'')+'>'+g+' · '+GRIND[g][0].replace('como ','')+'</option>').join('')+'</select></div>')}
+  return L.length?'<div class="paper ctl">'+L.join('')+'</div>':'';
 }
 
 /* ---------- temporizador ---------- */
@@ -810,7 +915,7 @@ const el=()=>T.base+(T.on?performance.now()-T.t0:0);
 function tstop(){clearInterval(T.id);T.on=false}
 function treset(){tstop();T.base=0}
 const tpTxt=x=>x.temp!==null?' a '+x.temp+' °C':'';
-const stTxt=x=>x.act?x.name+(x.note?'. '+x.note:''):S.method==='v60'?'vierte '+x.g+' g hasta llegar a '+x.acc+' g'+tpTxt(x):x.name+' ('+x.g+' g, hasta '+x.acc+' g'+tpTxt(x)+')';
+const stTxt=x=>x.act?x.name+(x.note?'. '+x.note:''):pour(S.method)?'vierte '+x.g+' g hasta llegar a '+x.acc+' g'+tpTxt(x):x.name+' ('+x.g+' g, hasta '+x.acc+' g'+tpTxt(x)+')';
 function tick(){
   const P=cur;if(!P||P.fin==null||!$('#clock'))return;
   let ms=el();if(ms>=P.fin*1000){ms=P.fin*1000;if(T.on){tstop();T.base=ms}}
@@ -839,7 +944,7 @@ function tgo(){
   T.t0=performance.now();T.on=true;T.id=setInterval(tick,200);tick();
 }
 
-function markOpts(){const v=norm(($('#txt')||{}).value||'').trim();document.querySelectorAll('.opt').forEach(b=>b.setAttribute('aria-pressed',String(!!v&&norm(b.dataset.v)===v)))}
+function markOpts(){const v=norm(($('#txt')||{}).value||'').trim();document.querySelectorAll('.wiz .opt').forEach(b=>b.setAttribute('aria-pressed',String(!!v&&norm(b.dataset.v)===v)))}
 function recog(){
   const q=Q[S.adv.step],v=($('#txt')||{}).value||'',r=q.parse(v),e=$('#rec');if(!e)return;markOpts();
   e.className='rec'+(r&&v.trim()?' ok':'');
@@ -855,15 +960,21 @@ function fillHero(h,saltar){
   if(saltar)heroNum.saltar(h.agua);else heroNum.set(h.agua);
 }
 function syncCards(){
+  cafeCard.setRango(5,S.method==='cold'?90:40);cafeCard.setValor(cg(),false);
   const show=!!(cur&&cur.tune),estabaVisible=ratioCard.visible();
   ratioCard.setMin(rmin());ratioCard.setVisible(show);
   if(show){ratioCard.setValor(cur.custom?cur.r:cur.rec,estabaVisible);ratioCard.setExtras(cur.custom,rt(cur.rec))}
 }
 const INTRO='Elige los gramos de café y el ratio con las reglas y la calculadora hace el resto. 1 g de agua ≈ 1 ml.';
 const MINFO=[
- ['v60','V60','Filtrado por goteo. Taza limpia, resalta acidez y notas.','Molienda media · 2:30–4 min','<svg viewBox="0 0 96 96" aria-hidden="true" focusable="false"><g class="sc v6" transform="translate(-5.8 -48.6) scale(.28)"><g transform="translate(0 0)"><path class="lq" d="M70 418H274L271 440Q267 470 238 470H105Q73 470 71 440Z"/><path d="M40 318H278"/><path d="M46 318Q62 322 64 336L42 440Q36 490 85 490H258Q306 490 300 440L278 336V318"/><path d="M278 332H312Q345 332 345 365V380Q345 415 305 435"/></g><path d="M70 200H275L185 364H160Z"/><path d="M122 200L166 362M172 200V362M224 200L180 362"/></g></svg>'],
+ ['v60','V60','Filtrado por goteo. Taza limpia, resalta acidez y notas.','Molienda media · 2:30–4 min','<svg viewBox="0 0 96 96" aria-hidden="true" focusable="false"><g class="sc v6" transform="translate(-5.8 -48.6) scale(.28)"><g transform="translate(0 0)"><path class="lq" d="M70 418H274L271 440Q267 470 238 470H105Q73 470 71 440Z"/><path d="M40 318H278"/><path d="M46 318Q62 322 64 336L42 440Q36 490 85 490H258Q306 490 300 440L278 336V318"/><path d="M278 332H312Q345 332 345 365V380Q345 415 305 435"/></g><path d="M70 200H275L185 364H160Z"/><path style="stroke-width:4.6" d="M100 206Q114 290 164 358M135 206Q134 290 168.5 358M170 206Q153 290 172.5 358M205 206Q173 290 177 358M240 206Q192 290 181 358"/></g></svg>'],
  ['aero','AeroPress','Inmersión y presión. Cuerpo medio, rápido y versátil.','Molienda media-fina · 1–3 min','<svg viewBox="0 0 96 96" aria-hidden="true" focusable="false"><g class="sc" transform="translate(-100.5 -15.8) scale(.22)"><g transform="translate(495 0)"><path class="lq" d="M70 418H274L271 440Q267 470 238 470H105Q73 470 71 440Z"/><path d="M40 318H278"/><path d="M46 318Q62 322 64 336L42 440Q36 490 85 490H258Q306 490 300 440L278 336V318"/><path d="M278 332H312Q345 332 345 365V380Q345 415 305 435"/></g><rect x="575" y="93" width="175" height="17" rx="8.5"/><path d="M605 110V318M718 110V318"/><rect x="588" y="125" width="147" height="193"/></g></svg>'],
- ['prensa','Prensa francesa','Inmersión total. Mucho cuerpo y textura.','Molienda gruesa · 4–9 min','<svg viewBox="0 0 96 96" aria-hidden="true" focusable="false"><path class="lq" d="M26 58H62V80Q62 84 58 84H30Q26 84 26 80Z"/><circle cx="44" cy="9" r="4"/><path d="M44 13V32"/><path d="M22 32H66"/><rect x="24" y="36" width="40" height="50" rx="6"/><path class="th" d="M26 56H62"/><path d="M64 44H72Q80 44 80 54V68Q80 78 72 78H64"/></svg>']
+ ['prensa','Prensa francesa','Inmersión total. Mucho cuerpo y textura.','Molienda gruesa · 4–9 min','<svg viewBox="0 0 96 96" aria-hidden="true" focusable="false"><path class="lq" d="M26 58H62V80Q62 84 58 84H30Q26 84 26 80Z"/><circle cx="44" cy="9" r="4"/><path d="M44 13V32"/><path d="M22 32H66"/><rect x="24" y="36" width="40" height="50" rx="6"/><path class="th" d="M26 56H62"/><path d="M64 44H72Q80 44 80 54V68Q80 78 72 78H64"/></svg>'],
+ ['origami','Origami','Cono de 20 pliegues. Usa filtro cónico o wave.','Molienda media-fina · 2:30–3:00 min','<svg viewBox="0 0 96 96" aria-hidden="true" focusable="false"><g class="sc v6" transform="translate(-5.8 -48.6) scale(.28)"><g transform="translate(0 0)"><path class="lq" d="M70 418H274L271 440Q267 470 238 470H105Q73 470 71 440Z"/><path d="M40 318H278"/><path d="M46 318Q62 322 64 336L42 440Q36 490 85 490H258Q306 490 300 440L278 336V318"/><path d="M278 332H312Q345 332 345 365V380Q345 415 305 435"/></g><path d="M70 200L160 364H185L275 200"/><path d="M70.0 200L80.2 184L90.5 200L100.8 184L111.0 200L121.2 184L131.5 200L141.8 184L152.0 200L162.2 184L172.5 200L182.8 184L193.0 200L203.2 184L213.5 200L223.8 184L234.0 200L244.2 184L254.5 200L264.8 184L275.0 200"/><path style="stroke-width:4.6" d="M90.5 202L163.0 360M111.0 202L165.4 360M131.5 202L167.8 360M152.0 202L170.1 360M172.5 202L172.5 360M193.0 202L174.9 360M213.5 202L177.2 360M234.0 202L179.6 360M254.5 202L182.0 360"/></g></svg>'],
+ ['chemex','Chemex','Filtro grueso. Taza muy limpia, para compartir.','Molienda media-gruesa · 4–5 min','<svg viewBox="0 0 96 96" aria-hidden="true" focusable="false"><path class="lq" d="M26.5 70Q23.5 86 34 86H62Q72.5 86 69.5 70Z"/><path d="M26 8H70"/><path d="M26 8L22.5 5.5"/><path d="M28 8L44 42Q31 56 25 74Q22 88 34 88H62Q74 88 71 74Q65 56 52 42L68 8"/><path d="M39 38H57L55 50H41Z"/><path d="M55 44Q62 44 63 50"/><circle class="dot" cx="63.5" cy="51.5" r="1.6"/><path class="th" d="M33 12L45 38M63 12L51 38"/></svg>'],
+ ['kalita','Kalita Wave','Fondo plano. El más fácil de repetir.','Molienda media · 2:30–4 min','<svg viewBox="0 0 96 96" aria-hidden="true" focusable="false"><g class="sc v6" transform="translate(-5.8 -48.6) scale(.28)"><path class="lq" d="M70 418H274L271 440Q267 470 238 470H105Q73 470 71 440Z"/><path d="M40 318H278"/><path d="M46 318Q62 322 64 336L42 440Q36 490 85 490H258Q306 490 300 440L278 336V318"/><path d="M278 332H312Q345 332 345 365V380Q345 415 305 435"/></g><path d="M10 14H68"/><path d="M13 14L27 38H51L65 14"/><path class="th" d="M15 18Q18 15 21 18T27 18T33 18T39 18T45 18T51 18T57 18T63 18"/><path d="M27 38H51"/><circle class="dot" cx="33" cy="35" r="1.1"/><circle class="dot" cx="39" cy="35" r="1.1"/><circle class="dot" cx="45" cy="35" r="1.1"/></svg>'],
+ ['melitta','Melitta','Cono clásico de agujeros chicos. Fácil y constante.','Molienda media-fina · 2:45–3:15 min','<svg viewBox="0 0 96 96" aria-hidden="true" focusable="false"><g class="sc v6" transform="translate(-5.8 -48.6) scale(.28)"><path class="lq" d="M70 418H274L271 440Q267 470 238 470H105Q73 470 71 440Z"/><path d="M40 318H278"/><path d="M46 318Q62 322 64 336L42 440Q36 490 85 490H258Q306 490 300 440L278 336V318"/><path d="M278 332H312Q345 332 345 365V380Q345 415 305 435"/></g><path d="M13 10H65L51 38H27Z"/><path d="M62 16H71Q77 16 77 22V25Q77 31 71 31H55"/><path class="th" d="M20 14H58"/><circle class="dot" cx="39" cy="35" r="1.1"/></svg>'],
+ ['cold','Cold brew','Infusión en frío por horas. Suave, dulce y poco ácida.','Molienda gruesa · 12–24 h','<svg viewBox="0 0 96 96" aria-hidden="true" focusable="false"><path class="lq" d="M28 36H68V78Q68 84 62 84H34Q28 84 28 78Z"/><rect x="30" y="10" width="36" height="9" rx="2.5"/><path d="M33 19V23M63 19V23"/><rect x="26" y="23" width="44" height="63" rx="8"/><path class="th" d="M28 36H68"/><path d="M83 8A7 7 0 1 0 89 19A5.5 5.5 0 1 1 83 8Z"/></svg>']
 ];
 function selHTML(){
   return '<section class="msel" aria-labelledby="msel-t"><h2 id="msel-t" tabindex="-1">¿Con qué vas a preparar?</h2><div class="mopts">'+MINFO.map(m=>'<button type="button" class="mopt" data-act="metodo" data-v="'+m[0]+'">'+m[4]+'<span class="mn">'+m[1]+'</span><span class="sm">'+m[2]+'</span><span class="sm muted">'+m[3]+'</span></button>').join('')+'</div></section>';
@@ -883,7 +994,7 @@ function render(focus){
   let h='';
   if(sel)h=selHTML();
   else if(!cur)h=wizard();
-  else h=(S.tab==='adv'?'<button type="button" class="edit" data-act="edit">Editar respuestas</button>':'')+
+  else h=(S.tab==='adv'&&S.method!=='cold'?'<button type="button" class="edit" data-act="edit">Editar respuestas</button>':'')+
     '<div class="cols"><section class="gcard" aria-label="Datos"><p class="mono">Datos</p><div class="data" id="c-data">'+cur.q.data+'</div></section><div class="colR" id="c-detail">'+cur.q.detail+'</div></div><div id="c-why">'+cur.q.why+'</div><section class="taza" aria-label="Qué esperar en la taza"><div id="c-taza">'+cur.q.taza+'</div><div id="c-aprende">'+aprendeHTML()+'</div></section>';
   $('#view').innerHTML=h;
   if(cur){fillHero(cur.q.hero,antes);tick()}
@@ -1005,7 +1116,7 @@ function crearNumeroRodante(el,inicial,n,dec){
 // Tarjeta con regla. Trabaja internamente en DÉCIMAS enteras (sin errores de coma flotante);
 // hacia afuera entrega y recibe valores decimales (15.3).
 function crearTarjetaRegla({contenedor,etiqueta,etiquetaAria,min,max,inicial,prefijo,unidad,onChange,conRecomendado,onRecomendado}){
-  let MIN=Math.round(min*10);const MAX=Math.round(max*10),INI=Math.round(inicial*10);
+  let MIN=Math.round(min*10);let MAX=Math.round(max*10);const INI=Math.round(inicial*10);
   const SEP=7,SIGMA=5,ESCALA_MAX=0.7,K_SNAP=170,C_SNAP=24,UMBRAL_V=4,VMAX=160;
   const fm=t=>fmt((t/10).toFixed(1));
   const tarjeta=document.createElement('section');
@@ -1171,6 +1282,7 @@ function crearTarjetaRegla({contenedor,etiqueta,etiquetaAria,min,max,inicial,pre
     obtenerValor:()=>valor===null?null:valor/10,
     setValor,
     setMin(m){MIN=Math.round(m*10);regla.setAttribute('aria-valuemin',MIN/10)},
+    setRango(a,b){MIN=Math.round(a*10);MAX=Math.round(b*10);regla.setAttribute('aria-valuemin',MIN/10);regla.setAttribute('aria-valuemax',MAX/10);dibujar()},
     redibujar:redibujarTema,
     visible:()=>!tarjeta.hidden,
     setVisible:b=>{tarjeta.hidden=!b},
@@ -1203,10 +1315,20 @@ document.addEventListener('click',e=>{
   else if(a==='next')nextQ();
   else if(a==='edit'){S.adv.done=false;S.adv.step=0;render('.wiz h2')}
   else if(a==='opt'){const t=$('#txt');if(t){t.value=v==='No sé'?'':v;S.adv.a[S.adv.step]=t.value;save();recog()}}
+  else if(a==='sel'){
+    const k=v.split('='),x=k[1];
+    if(k[0]==='origami'&&['conico','wave'].includes(x))S.opt.origami=x;
+    else if(k[0]==='kalita'&&['155','185'].includes(x))S.opt.kalita=x;
+    else if(k[0]==='cmode'&&['conc','ready'].includes(x))S.recipeBy.cold=x==='conc'?'cbconc':'cbready';
+    else if(k[0]==='crest'&&CB[x])S.cold.rest=x;
+    else if(k[0]==='cdil'&&CDIL.some(z=>z[0]===x))S.cold.dil=x;
+    else return;
+    render('[data-v="'+v+'"]');
+  }
   else if(a==='tgo')tgo();
   else if(a==='trs'){treset();tick()}
 });
-document.addEventListener('input',e=>{if(e.target.id==='txt'){S.adv.a[S.adv.step]=e.target.value;save();recog()}});
+document.addEventListener('input',e=>{if(e.target.id==='txt'){S.adv.a[S.adv.step]=e.target.value;save();recog()}else if(e.target.id==='cbt'&&/^\d{1,2}:\d{2}/.test(e.target.value)){S.cold.start=e.target.value;refresh()}});
 document.addEventListener('keydown',e=>{if(e.target.id==='txt'&&e.key==='Enter'){e.preventDefault();nextQ()}});
 $('#tabs').addEventListener('keydown',e=>{
   if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
@@ -1255,7 +1377,7 @@ try{const t=localStorage.getItem(TKEY);if(t==='light'||t==='dark')document.docum
 load();
 heroNum=crearNumeroRodante($('#h-agua'),0,3);
 cafeCard=crearTarjetaRegla({contenedor:$('#tarjetas'),etiqueta:'Café',etiquetaAria:'Café en gramos',min:5,max:40,inicial:S.cafe,unidad:'g',
-  onChange:v=>{S.cafe=d1(v);refresh()}});
+  onChange:v=>{if(S.method==='cold')S.cafeC=d1(v);else S.cafe=d1(v);refresh()}});
 ratioCard=crearTarjetaRegla({contenedor:$('#tarjetas'),etiqueta:'Ratio',etiquetaAria:'Ratio de agua por gramo de café',min:RMIN,max:20,inicial:16,prefijo:'1:',conRecomendado:true,
   onChange:v=>{if(!cur||!cur.tune)return;if(Math.round(v*10)===Math.round(cur.rec*10))delete S.rx[rkey()];else S.rx[rkey()]=d1(v);refresh()},
   onRecomendado:()=>{if(!cur||!cur.tune)return;delete S.rx[rkey()];ratioCard.setValor(cur.rec,true);refresh()}});
