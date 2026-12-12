@@ -1383,9 +1383,10 @@ function cortina(col,medio){
   temaAnimando=true;
   const D=750,E='cubic-bezier(.65,0,.35,1)',f=document.createElement('div');
   f.setAttribute('aria-hidden','true');
-  f.style.cssText='position:fixed;left:0;right:0;top:-10vh;bottom:-10vh;z-index:2147483647;pointer-events:none;transform-origin:left;transform:scaleX(0);will-change:transform;background:'+col;
+  f.style.cssText='position:fixed;inset:0;z-index:2147483646;pointer-events:none;transform-origin:left;transform:scaleX(0);will-change:transform;background:'+col;
   document.body.appendChild(f);
-  let fin=false;const fuera=()=>{if(fin)return;fin=true;f.remove();temaAnimando=false};
+  const tira=document.createElement('div');tira.setAttribute('aria-hidden','true');tira.style.cssText='position:fixed;left:0;right:0;bottom:0;height:1px;z-index:2147483647;pointer-events:none;background:var(--bg)';document.body.appendChild(tira);
+  let fin=false;const fuera=()=>{if(fin)return;fin=true;f.remove();tira.remove();temaAnimando=false};
   const run=(fr,o)=>{f.style.transformOrigin=o;return f.animate(fr,{duration:D,easing:E,fill:'both'}).finished};
   run([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],'left').then(()=>{medio();return new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))}).then(()=>{return run([{transform:'scaleX(1)'},{transform:'scaleX(0)'}],'right')}).then(fuera,()=>fuera());
 }
