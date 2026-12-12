@@ -2,7 +2,7 @@
 <html lang="es-CL">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-98XkzfUkymd5lI1vKeWHzzMsfJIrp6mkg583mwmze2M='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-oZCDfdLsv0x7kh1mUtCo5GHOzzkElkkpN7FjlPG/3xM='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Calculadora de café: V60, AeroPress y prensa francesa</title>
@@ -241,7 +241,7 @@ button.mopt:hover{box-shadow:inset 0 0 0 2px var(--ink)}
   .tarjeta,.gcard{padding:22px}.timer{padding:20px}
   .valor{font-size:48px}
 }
-.tema-trans,.tema-trans *,.tema-trans *::before,.tema-trans *::after{transition:background-color .7s cubic-bezier(.45,0,.25,1),color .7s cubic-bezier(.45,0,.25,1),border-color .7s cubic-bezier(.45,0,.25,1),fill .7s cubic-bezier(.45,0,.25,1),stroke .7s cubic-bezier(.45,0,.25,1),box-shadow .7s cubic-bezier(.45,0,.25,1)!important}
+.tema-trans *::before,.tema-trans *::after{transition:background-color .7s cubic-bezier(.45,0,.25,1),border-color .7s cubic-bezier(.45,0,.25,1)!important}
 </style>
 </head>
 <body>
@@ -1395,9 +1395,22 @@ function cambiarTema(dest){
   if(temaAnimando)return;
   const h=document.documentElement,b=document.getElementById('tbtn'),ic=b&&b.querySelector(dest==='dark'?'.sun':'.moon');
   if(mqReducido.matches){setTema(dest);return}
-  temaAnimando=true;h.classList.add('tema-trans');void h.offsetWidth;setTema(dest);
+  temaAnimando=true;
+  const els=[h,document.body,...document.body.querySelectorAll('*')],P=['color','fill','stroke'],S='rgb(1, 2, 3)';
+  const prevT=els.map(e=>e.style.transition);els.forEach(e=>e.style.setProperty('transition','none','important'));
+  const her=new Map(),prof=new Map([[h,0]]);
+  els.forEach(e=>{if(e!==h)prof.set(e,(prof.get(e.parentElement)||0)+1)});
+  [0,1].forEach(par=>{const pad=els.filter(e=>prof.get(e)%2===par&&e.firstElementChild),guard=pad.map(e=>P.map(p=>[e.style.getPropertyValue(p),e.style.getPropertyPriority(p)])),sen=new Map();
+    pad.forEach((e,i)=>{const c='rgb('+(i&255)+', '+((i>>8)&255)+', 3)';sen.set(e,c);P.forEach(p=>e.style.setProperty(p,c,'important'))});
+    pad.forEach(e=>{const c=sen.get(e);for(const k of e.children){const cs=getComputedStyle(k);her.set(k,P.map(p=>cs[p]===c))}});
+    pad.forEach((e,i)=>P.forEach((p,k)=>{const g=guard[i][k];if(g[0])e.style.setProperty(p,g[0],g[1]);else e.style.removeProperty(p)}))});
+  els.forEach(e=>{const cs=getComputedStyle(e);cs.color;cs.fill;cs.stroke});
+  const ease=' .7s cubic-bezier(.45,0,.25,1)';
+  els.forEach(e=>{const hh=her.get(e)||[false,false,false],pr=['background-color','border-color','box-shadow'];
+    P.forEach((p,k)=>{if(!hh[k])pr.push(p)});e.style.transition=pr.map(p=>p+ease).join(',')});
+  h.classList.add('tema-trans');void h.offsetWidth;setTema(dest);
   if(ic&&ic.animate)ic.animate([{transform:'rotate(-90deg) scale(.6)'},{transform:'rotate(0) scale(1)'}],{duration:400,easing:'cubic-bezier(.2,.8,.2,1)'});
-  setTimeout(()=>{h.classList.remove('tema-trans');temaAnimando=false},800);
+  setTimeout(()=>{els.forEach((e,i)=>{e.style.transition=prevT[i]});h.classList.remove('tema-trans');temaAnimando=false},800);
 }
 try{const t=localStorage.getItem(TKEY);if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
 load();
