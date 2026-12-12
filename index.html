@@ -2,7 +2,7 @@
 <html lang="es-CL">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-/xXizKlTg3Of3WSWY+TzT7zTcl1vIDy3WCfHKkfCQWY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-A5MRght2ouS877OS6KgT5mC2wqSnkfeOdjQMe5IsyrY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Calculadora de café: V60, AeroPress y prensa francesa</title>
@@ -1390,7 +1390,7 @@ function transWrap(salida,entrada,dO,dI,medio){
    .then(fuera,fuera);
 }
 function deslizar(dir,medio){transWrap([{transform:'none',opacity:1},{transform:'translateX('+(-40*dir)+'px)',opacity:0}],[{transform:'translateX('+(40*dir)+'px)',opacity:0},{transform:'none',opacity:1}],300,520,medio)}
-function fundido(medio){transWrap([{opacity:1},{opacity:0}],[{opacity:0},{opacity:1}],280,420,medio)}
+function fundido(medio){const bd=document.body;bd.style.transition='background-color .9s cubic-bezier(.45,0,.25,1)';setTimeout(()=>{bd.style.transition=''},2200);transWrap([{opacity:1},{opacity:0}],[{opacity:0},{opacity:1}],550,850,medio)}
 function cambiarTema(dest){
   fundido(()=>{setTema(dest);const b=document.getElementById('tbtn'),ic=b&&b.querySelector(dest==='dark'?'.sun':'.moon');if(ic&&ic.animate)ic.animate([{transform:'rotate(-90deg) scale(.6)'},{transform:'rotate(0) scale(1)'}],{duration:300,easing:'cubic-bezier(.2,.8,.2,1)'})});
 }
